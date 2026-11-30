@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,22 +31,16 @@
     body {
       margin: 0;
       padding: 0;
-
       width: 100%;
       min-height: 100vh;
       min-height: 100dvh;
-
       background: #0b0b0b;
       color: #f7931a;
-
       font-family: Arial, Helvetica, sans-serif;
-
       display: flex;
       align-items: center;
       justify-content: center;
-
       overflow-x: hidden;
-
       padding-left: env(safe-area-inset-left);
       padding-right: env(safe-area-inset-right);
       padding-top: env(safe-area-inset-top);
@@ -62,18 +57,13 @@
     .logo {
       width: 58px;
       height: 58px;
-
       margin: 0 auto 18px;
-
       background: #f7931a;
       color: #0b0b0b;
-
       border-radius: 50%;
-
       display: flex;
       align-items: center;
       justify-content: center;
-
       font-size: 34px;
       font-weight: bold;
     }
@@ -94,47 +84,37 @@
 
     #price {
       width: 100%;
-
       font-size: clamp(38px, 15vw, 64px);
       font-weight: 600;
       letter-spacing: -2px;
-
       overflow-wrap: anywhere;
       word-break: break-word;
     }
 
     .source {
       margin-top: 14px;
-
-      color: #555;
-
+      color: #777;
       font-size: 11px;
       letter-spacing: 1px;
+      line-height: 1.6;
     }
 
     .install-section {
       width: 100%;
-
       margin-top: 40px;
       padding-top: 24px;
-
       border-top: 1px solid #222;
     }
 
     .install-button {
       max-width: 100%;
-
       padding: 10px 16px;
-
       background: transparent;
       color: #f7931a;
-
       border: 1px solid #f7931a;
       border-radius: 6px;
-
       font-size: 14px;
       font-weight: 600;
-
       cursor: pointer;
     }
 
@@ -145,46 +125,30 @@
 
     .instructions {
       display: none;
-
       width: 100%;
       max-width: 420px;
-
       margin: 22px auto 0;
       padding: 20px;
-
       background: #151515;
-
       border: 1px solid #292929;
       border-radius: 8px;
-
       color: #aaa;
-
       font-size: 14px;
       line-height: 1.6;
-
       text-align: left;
-
       overflow-wrap: break-word;
     }
 
     .instructions h2 {
       margin: 0 0 18px;
-
       color: #fff;
-
       font-size: 18px;
     }
 
     .instructions h3 {
       margin: 20px 0 6px;
-
       color: #f7931a;
-
       font-size: 14px;
-    }
-
-    .instructions h3:first-of-type {
-      margin-top: 20px;
     }
 
     .instructions p {
@@ -206,41 +170,31 @@
 
     .donation-section {
       width: 100%;
-
       margin-top: 40px;
       padding-top: 24px;
-
       border-top: 1px solid #222;
     }
 
     .donation-text {
       color: #777;
-
       font-size: 12px;
       line-height: 1.5;
-
       margin-bottom: 10px;
     }
 
     .donation-address {
       display: block;
-
       width: 100%;
-
       color: #aaa;
-
       font-size: 11px;
       line-height: 1.5;
-
       word-break: break-all;
     }
 
     .qr-code {
       display: block;
-
       width: 180px;
       height: 180px;
-
       margin: 16px auto 0;
     }
 
@@ -283,18 +237,19 @@
 </head>
 
 <body>
-
   <main class="container">
 
     <div class="logo">₿</div>
 
     <div class="brand">Bitcoin Blake</div>
 
-    <div class="pair">BTCB2 / USDC</div>
+    <div class="pair">BTCB2 / USD</div>
 
     <div id="price">Loading...</div>
 
-    <div class="source">LIVE PRICE · NEOXA</div>
+    <div class="source" id="source">
+      PRICE SOURCE · COINPAPRIKA
+    </div>
 
     <div class="install-section">
 
@@ -312,8 +267,8 @@
 
         <p>
           Bitcoin Blake is a Progressive Web App (PWA).
-          This means you can add this website to your phone or computer
-          and use it like an app for quick access to the live BTCB2 / USDC price.
+          Add this website to your phone or computer
+          and use it like an app for quick access to the BTCB2 price.
         </p>
 
         <h3>iPhone / iPad</h3>
@@ -339,17 +294,16 @@
 
         <ol>
           <li>Open this page in a supported browser.</li>
-          <li>Use the browser's <strong>Install</strong> option or <strong>Add to desktop</strong> option.</li>
+          <li>Use the browser's <strong>Install</strong> option.</li>
           <li>Confirm.</li>
         </ol>
 
         <p>
-          Once added, Bitcoin Blake will appear on your device
-          like an app, giving you quick access to the live BTCB2 / USDC price.
+          Once installed, Bitcoin Blake will appear on your device
+          like an app, giving you quick access to the BTCB2 price.
         </p>
 
       </div>
-
     </div>
 
     <div class="donation-section">
@@ -384,48 +338,77 @@
 
   <script defer src="/_vercel/insights/script.js"></script>
 
-  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
-
   <script>
-    const socket = io("https://neoxa.exchange/exchange", {
-      transports: ["websocket", "polling"],
-      withCredentials: true,
-      reconnection: true
-    });
+    const API_URL =
+      "https://api.coinpaprika.com/v1/tickers/btcb2-bitcoin-blake2b?quotes=USD";
 
-    socket.on("connect", () => {
-      console.log("Connected to Neoxa");
+    const priceElement = document.getElementById("price");
+    const sourceElement = document.getElementById("source");
 
-      socket.emit("subscribe", {
-        pair: "BTCB2_USDC"
-      });
-    });
+    async function updatePrice() {
+      try {
+        const response = await fetch(API_URL, {
+          cache: "no-store"
+        });
 
-    socket.on("exchange:trades", (data) => {
-      if (!data) return;
-      if (data.pair !== "BTCB2_USDC") return;
-      if (!Array.isArray(data.trades)) return;
-      if (data.trades.length === 0) return;
+        if (!response.ok) {
+          throw new Error("Price API unavailable");
+        }
 
-      const price = Number(data.trades[0].price);
+        const data = await response.json();
 
-      if (!Number.isFinite(price) || price <= 0) return;
+        const price = Number(data?.quotes?.USD?.price);
+        const updatedAt = data?.last_updated;
 
-      document.getElementById("price").textContent =
-        "$" + price.toFixed(2);
-    });
+        if (!Number.isFinite(price) || price <= 0) {
+          throw new Error("Invalid price data");
+        }
 
-    socket.on("disconnect", () => {
-      document.getElementById("price").textContent = "Disconnected";
-    });
+        priceElement.textContent =
+          "$" + price.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 8
+          });
 
-    const installButton = document.getElementById("installButton");
-    const instructions = document.getElementById("instructions");
+        if (updatedAt) {
+          const timestamp = new Date(updatedAt);
+
+          sourceElement.textContent =
+            "COINPAPRIKA · UPDATED " +
+            timestamp.toLocaleString();
+        } else {
+          sourceElement.textContent =
+            "PRICE SOURCE · COINPAPRIKA";
+        }
+
+      } catch (error) {
+        console.error("Price update failed:", error);
+
+        if (priceElement.textContent === "Loading...") {
+          priceElement.textContent = "Unavailable";
+        }
+
+        sourceElement.textContent =
+          "PRICE SOURCE · COINPAPRIKA · RETRYING";
+      }
+    }
+
+    updatePrice();
+
+    setInterval(updatePrice, 180000);
+
+    const installButton =
+      document.getElementById("installButton");
+
+    const instructions =
+      document.getElementById("instructions");
 
     installButton.addEventListener("click", () => {
-      const isOpen = instructions.style.display === "block";
+      const isOpen =
+        instructions.style.display === "block";
 
-      instructions.style.display = isOpen ? "none" : "block";
+      instructions.style.display =
+        isOpen ? "none" : "block";
     });
 
     if ("serviceWorker" in navigator) {
