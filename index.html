@@ -93,7 +93,7 @@
 
     .source {
       margin-top: 14px;
-      color: #777;
+      color: #555;
       font-size: 11px;
       letter-spacing: 1px;
       line-height: 1.6;
@@ -149,6 +149,10 @@
       margin: 20px 0 6px;
       color: #f7931a;
       font-size: 14px;
+    }
+
+    .instructions h3:first-of-type {
+      margin-top: 20px;
     }
 
     .instructions p {
@@ -237,6 +241,7 @@
 </head>
 
 <body>
+
   <main class="container">
 
     <div class="logo">₿</div>
@@ -267,8 +272,8 @@
 
         <p>
           Bitcoin Blake is a Progressive Web App (PWA).
-          Add this website to your phone or computer
-          and use it like an app for quick access to the BTCB2 price.
+          This means you can add this website to your phone or computer
+          and use it like an app for quick access to the live BTCB2 price.
         </p>
 
         <h3>iPhone / iPad</h3>
@@ -294,16 +299,17 @@
 
         <ol>
           <li>Open this page in a supported browser.</li>
-          <li>Use the browser's <strong>Install</strong> option.</li>
+          <li>Use the browser's <strong>Install</strong> option or <strong>Add to desktop</strong> option.</li>
           <li>Confirm.</li>
         </ol>
 
         <p>
-          Once installed, Bitcoin Blake will appear on your device
+          Once added, Bitcoin Blake will appear on your device
           like an app, giving you quick access to the BTCB2 price.
         </p>
 
       </div>
+
     </div>
 
     <div class="donation-section">
@@ -367,7 +373,7 @@
         priceElement.textContent =
           "$" + price.toLocaleString("en-US", {
             minimumFractionDigits: 2,
-            maximumFractionDigits: 8
+            maximumFractionDigits: 2
           });
 
         if (updatedAt) {
