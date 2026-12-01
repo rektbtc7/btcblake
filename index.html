@@ -248,12 +248,12 @@
 
     <div class="brand">Bitcoin Blake</div>
 
-    <div class="pair">BTCB2 / USDT</div>
+    <div class="pair">XBT / USDT</div>
 
     <div id="price">Loading...</div>
 
     <div class="source" id="source">
-      PRICE SOURCE · NONKYC
+      LIVE PRICE · NONKYC
     </div>
 
     <div class="install-section">
@@ -273,7 +273,7 @@
         <p>
           Bitcoin Blake is a Progressive Web App (PWA).
           This means you can add this website to your phone or computer
-          and use it like an app for quick access to the live BTCB2 price.
+          and use it like an app for quick access to the live XBT / USDT price.
         </p>
 
         <h3>iPhone / iPad</h3>
@@ -305,7 +305,7 @@
 
         <p>
           Once added, Bitcoin Blake will appear on your device
-          like an app, giving you quick access to the BTCB2 price.
+          like an app, giving you quick access to the XBT / USDT price.
         </p>
 
       </div>
@@ -346,7 +346,7 @@
 
   <script>
     const API_URL =
-      "https://api.nonkyc.io/api/v2/ticker/BTCB2_USDT";
+      "https://api.nonkyc.io/api/v2/ticker/XBT_USDT";
 
     const priceElement = document.getElementById("price");
     const sourceElement = document.getElementById("source");
@@ -381,7 +381,7 @@
           });
 
         sourceElement.textContent =
-          "LIVE MARKET · NONKYC BTCB2 / USDT";
+          "LIVE MARKET · NONKYC XBT / USDT";
 
       } catch (error) {
         console.error("NonKYC price update failed:", error);
