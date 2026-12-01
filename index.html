@@ -151,10 +151,6 @@
       font-size: 14px;
     }
 
-    .instructions h3:first-of-type {
-      margin-top: 20px;
-    }
-
     .instructions p {
       margin: 0 0 16px;
     }
@@ -241,7 +237,6 @@
 </head>
 
 <body>
-
   <main class="container">
 
     <div class="logo">₿</div>
@@ -272,8 +267,8 @@
 
         <p>
           Bitcoin Blake is a Progressive Web App (PWA).
-          This means you can add this website to your phone or computer
-          and use it like an app for quick access to the live XBT / USDT price.
+          Add this website to your phone or computer and use it
+          like an app for quick access to the live XBT / USDT price.
         </p>
 
         <h3>iPhone / iPad</h3>
@@ -282,7 +277,7 @@
           <li>Open this page in <strong>Safari</strong>.</li>
           <li>Tap the <strong>Share</strong> button.</li>
           <li>Tap <strong>Add to Home Screen</strong>.</li>
-          <li>Make sure <strong>Open as Web App</strong> is enabled.</li>
+          <li>Enable <strong>Open as Web App</strong>.</li>
           <li>Tap <strong>Add</strong>.</li>
         </ol>
 
@@ -299,17 +294,16 @@
 
         <ol>
           <li>Open this page in a supported browser.</li>
-          <li>Use the browser's <strong>Install</strong> option or <strong>Add to desktop</strong> option.</li>
+          <li>Use the browser's <strong>Install</strong> option.</li>
           <li>Confirm.</li>
         </ol>
 
         <p>
-          Once added, Bitcoin Blake will appear on your device
-          like an app, giving you quick access to the XBT / USDT price.
+          Once installed, Bitcoin Blake will appear on your device
+          like an app.
         </p>
 
       </div>
-
     </div>
 
     <div class="donation-section">
@@ -333,7 +327,6 @@
       >
 
     </div>
-
   </main>
 
   <script>
@@ -346,7 +339,7 @@
 
   <script>
     const API_URL =
-      "https://api.nonkyc.io/api/v2/ticker/XBT_USDT";
+      "https://api.nonkyc.io/api/v2/ticker/BTCB2_USDT";
 
     const priceElement = document.getElementById("price");
     const sourceElement = document.getElementById("source");
@@ -358,7 +351,9 @@
         });
 
         if (!response.ok) {
-          throw new Error("NonKYC ticker request failed");
+          throw new Error(
+            "Ticker API returned HTTP " + response.status
+          );
         }
 
         const data = await response.json();
@@ -371,7 +366,9 @@
         );
 
         if (!Number.isFinite(price) || price <= 0) {
-          throw new Error("Invalid ticker price");
+          throw new Error(
+            "Ticker response has no valid last price"
+          );
         }
 
         priceElement.textContent =
@@ -386,12 +383,10 @@
       } catch (error) {
         console.error("NonKYC price update failed:", error);
 
-        if (priceElement.textContent === "Loading...") {
-          priceElement.textContent = "Unavailable";
-        }
+        priceElement.textContent = "Unavailable";
 
         sourceElement.textContent =
-          "NONKYC PRICE FEED · RETRYING";
+          error.message || "Price feed error";
       }
     }
 
@@ -406,11 +401,10 @@
       document.getElementById("instructions");
 
     installButton.addEventListener("click", () => {
-      const isOpen =
-        instructions.style.display === "block";
-
       instructions.style.display =
-        isOpen ? "none" : "block";
+        instructions.style.display === "block"
+          ? "none"
+          : "block";
     });
 
     if ("serviceWorker" in navigator) {
