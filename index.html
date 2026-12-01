@@ -248,7 +248,7 @@
     <div id="price">Loading...</div>
 
     <div class="source" id="source">
-      LIVE PRICE · NONKYC
+      LIVE PRICE · XBT.LIVE
     </div>
 
     <div class="install-section">
@@ -338,13 +338,55 @@
   <script defer src="/_vercel/insights/script.js"></script>
 
   <script>
-    const API_URL =
-      "https://api.nonkyc.io/api/v2/ticker/BTCB2_USDT";
+    const API_URL = "https://xbt.live/api/price";
 
     const priceElement = document.getElementById("price");
     const sourceElement = document.getElementById("source");
 
+    let requestInProgress = false;
+
+    function findValue(object, names) {
+      if (!object || typeof object !== "object") {
+        return null;
+      }
+
+      for (const name of names) {
+        if (
+          Object.prototype.hasOwnProperty.call(object, name) &&
+          object[name] !== null &&
+          object[name] !== undefined
+        ) {
+          return object[name];
+        }
+      }
+
+      for (const value of Object.values(object)) {
+        if (value && typeof value === "object") {
+          const result = findValue(value, names);
+
+          if (result !== null && result !== undefined) {
+            return result;
+          }
+        }
+      }
+
+      return null;
+    }
+
+    function formatPrice(value) {
+      return Number(value).toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
     async function updatePrice() {
+      if (requestInProgress) {
+        return;
+      }
+
+      requestInProgress = true;
+
       try {
         const response = await fetch(API_URL, {
           cache: "no-store"
@@ -352,47 +394,105 @@
 
         if (!response.ok) {
           throw new Error(
-            "Ticker API returned HTTP " + response.status
+            "XBT.live API returned HTTP " + response.status
           );
         }
 
         const data = await response.json();
 
-        const price = Number(
-          data.last ??
-          data.Last ??
-          data.price ??
-          data.Price
-        );
+        const priceValue = findValue(data, [
+          "price_usd",
+          "priceUsd",
+          "price",
+          "last",
+          "current_price",
+          "currentPrice",
+          "usd"
+        ]);
+
+        const price = Number(priceValue);
 
         if (!Number.isFinite(price) || price <= 0) {
-          throw new Error(
-            "Ticker response has no valid last price"
-          );
+          console.error("XBT.live response:", data);
+          throw new Error("No valid price found in XBT.live response");
         }
 
-        priceElement.textContent =
-          "$" + price.toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          });
+        priceElement.textContent = "$" + formatPrice(price);
+
+        const highValue = findValue(data, [
+          "high_24h",
+          "high24h",
+          "high",
+          "24h_high"
+        ]);
+
+        const lowValue = findValue(data, [
+          "low_24h",
+          "low24h",
+          "low",
+          "24h_low"
+        ]);
+
+        const volumeValue = findValue(data, [
+          "volume_24h",
+          "volume24h",
+          "volume_usd",
+          "volume"
+        ]);
+
+        const details = [];
+
+        if (highValue !== null) {
+          const high = Number(highValue);
+
+          if (Number.isFinite(high) && high > 0) {
+            details.push("24H HIGH $" + formatPrice(high));
+          }
+        }
+
+        if (lowValue !== null) {
+          const low = Number(lowValue);
+
+          if (Number.isFinite(low) && low > 0) {
+            details.push("24H LOW $" + formatPrice(low));
+          }
+        }
+
+        if (volumeValue !== null) {
+          const volume = Number(volumeValue);
+
+          if (Number.isFinite(volume) && volume >= 0) {
+            details.push(
+              "24H VOLUME $" +
+              volume.toLocaleString("en-US", {
+                maximumFractionDigits: 0
+              })
+            );
+          }
+        }
 
         sourceElement.textContent =
-          "LIVE MARKET · NONKYC XBT / USDT";
+          "LIVE MARKET · XBT.LIVE" +
+          (details.length ? " · " + details.join(" · ") : "");
 
       } catch (error) {
-        console.error("NonKYC price update failed:", error);
+        console.error("XBT.live price update failed:", error);
 
-        priceElement.textContent = "Unavailable";
+        if (priceElement.textContent === "Loading...") {
+          priceElement.textContent = "Unavailable";
+        }
 
         sourceElement.textContent =
-          error.message || "Price feed error";
+          "XBT.LIVE · " + (error.message || "Price feed error");
+
+      } finally {
+        requestInProgress = false;
       }
     }
 
     updatePrice();
 
-    setInterval(updatePrice, 60000);
+    setInterval(updatePrice, 10000);
 
     const installButton =
       document.getElementById("installButton");
