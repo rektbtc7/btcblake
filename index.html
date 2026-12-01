@@ -93,7 +93,7 @@
 
     .source {
       margin-top: 14px;
-      color: #555;
+      color: #777;
       font-size: 11px;
       letter-spacing: 1px;
       line-height: 1.6;
@@ -248,12 +248,12 @@
 
     <div class="brand">Bitcoin Blake</div>
 
-    <div class="pair">BTCB2 / USD</div>
+    <div class="pair">BTCB2 / USDT</div>
 
     <div id="price">Loading...</div>
 
     <div class="source" id="source">
-      PRICE SOURCE · COINPAPRIKA
+      PRICE SOURCE · NONKYC
     </div>
 
     <div class="install-section">
@@ -346,7 +346,7 @@
 
   <script>
     const API_URL =
-      "https://api.coinpaprika.com/v1/tickers/btcb2-bitcoin-blake2b?quotes=USD";
+      "https://api.nonkyc.io/api/v2/ticker/BTCB2_USDT";
 
     const priceElement = document.getElementById("price");
     const sourceElement = document.getElementById("source");
@@ -358,16 +358,20 @@
         });
 
         if (!response.ok) {
-          throw new Error("Price API unavailable");
+          throw new Error("NonKYC ticker request failed");
         }
 
         const data = await response.json();
 
-        const price = Number(data?.quotes?.USD?.price);
-        const updatedAt = data?.last_updated;
+        const price = Number(
+          data.last ??
+          data.Last ??
+          data.price ??
+          data.Price
+        );
 
         if (!Number.isFinite(price) || price <= 0) {
-          throw new Error("Invalid price data");
+          throw new Error("Invalid ticker price");
         }
 
         priceElement.textContent =
@@ -376,32 +380,24 @@
             maximumFractionDigits: 2
           });
 
-        if (updatedAt) {
-          const timestamp = new Date(updatedAt);
-
-          sourceElement.textContent =
-            "COINPAPRIKA · UPDATED " +
-            timestamp.toLocaleString();
-        } else {
-          sourceElement.textContent =
-            "PRICE SOURCE · COINPAPRIKA";
-        }
+        sourceElement.textContent =
+          "LIVE MARKET · NONKYC BTCB2 / USDT";
 
       } catch (error) {
-        console.error("Price update failed:", error);
+        console.error("NonKYC price update failed:", error);
 
         if (priceElement.textContent === "Loading...") {
           priceElement.textContent = "Unavailable";
         }
 
         sourceElement.textContent =
-          "PRICE SOURCE · COINPAPRIKA · RETRYING";
+          "NONKYC PRICE FEED · RETRYING";
       }
     }
 
     updatePrice();
 
-    setInterval(updatePrice, 180000);
+    setInterval(updatePrice, 60000);
 
     const installButton =
       document.getElementById("installButton");
